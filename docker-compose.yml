@@ -1,0 +1,59 @@
+version: "3.9"
+
+services:
+  # -----------------------------------------------------------------------
+  # Arcede's own backend database — stores users, devices, services, tokens
+  # This is completely separate from MySQL containers we create for users
+  # -----------------------------------------------------------------------
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: arcede_root_secret
+      MYSQL_USER: arcede
+      MYSQL_PASSWORD: arcede_secret
+      MYSQL_DATABASE: arcede
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "arcede", "-parcede_secret"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  headscale:
+    image: headscale/headscale:0.22
+    restart: unless-stopped
+    volumes:
+      - ./docker/headscale/config.yaml:/etc/headscale/config.yaml
+      - headscale_data:/var/lib/headscale
+    ports:
+      - "8080:8080"
+      - "9090:9090"
+    command: headscale serve
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+pymysql://arcede:arcede_secret@mysql:3306/arcede
+      SECRET_KEY: super-secret-key-change-in-production
+      HEADSCALE_URL: http://headscale:8080
+      HEADSCALE_API_KEY: ""
+    ports:
+      - "8000:8000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      headscale:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+
+volumes:
+  mysql_data:
+  headscale_data:
