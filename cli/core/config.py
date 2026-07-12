@@ -2,7 +2,7 @@ import json
 import os
 from pathlib import Path
 
-BACKEND_URL = os.getenv("ARCEDE_BACKEND_URL", "http://localhost:8000")
+BACKEND_URL = os.getenv("ARCEDE_BACKEND_URL", "https://arcede.onrender.com")
 CONFIG_FILE = Path.home() / ".arcede" / "config.json"
 
 

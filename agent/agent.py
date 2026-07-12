@@ -21,7 +21,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-BACKEND_URL = os.getenv("ARCEDE_BACKEND_URL", "http://localhost:8000")
+BACKEND_URL = os.getenv("ARCEDE_BACKEND_URL", "https://arcede.onrender.com")
 STATE_FILE = Path.home() / ".arcede" / "agent_state.json"
 HEARTBEAT_INTERVAL = 30  # seconds
 
